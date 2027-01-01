@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>KoshTrack</title>
+    <style>
+        :root {
+            --bg: #F7F8FA;
+            --p: #0F766E;
+            --c: #fff;
+            --t: #17212B;
+            --in: #16A34A;
+            --ex: #DC2626;
+            --b: #E2E8F0;
+            --m: #64748B;
+            color-scheme: light
+        }
+
+        :root[data-theme=dark] {
+            --bg: #0F161C;
+            --p: #2DB4A6;
+            --c: #18222B;
+            --t: #E6EDF3;
+            --in: #4ADE80;
+            --ex: #F87171;
+            --b: #2A3844;
+            --m: #93A4B5;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--t);
+            font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-variant-numeric: tabular-nums
+        }
+
+        main {
+            max-width: 1040px;
+            margin: auto;
+            padding: 16px 16px 96px
+        }
+
+        h1 {
+            font-size: 24px;
+            margin: 4px 0 14px
+        }
+
+        h2 {
+            font-size: 16px;
+            margin: 0 0 10px
+        }
+
+        nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            background: var(--c);
+            border-top: 1px solid var(--b);
+            padding-bottom: env(safe-area-inset-bottom);
+            z-index: 2
+        }
+
+        nav button {
+            background: none;
+            color: var(--m);
+            border: 0;
+            padding: 8px 0;
+            font-size: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            border-radius: 0
+        }
+
+        nav button.on {
+            color: var(--p);
+            font-weight: 700
+        }
+
+        svg.i {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .card {
+            background: var(--c);
+            border: 1px solid var(--b);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 2px 8px #0f172a0a;
+            margin-bottom: 12px;
+            overflow-x: auto
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))
+        }
+
+        .grid .card {
+            margin: 0
+        }
+
+        .grid {
+            margin-bottom: 12px
+        }
+
+        .big {
+            font-size: 34px;
+            font-weight: 750;
+            letter-spacing: -.02em
+        }
+
+        .sum {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            border-top: 1px solid var(--b);
+            padding-top: 12px;
+            margin-top: 12px
+        }
+
+        .sum b {
+            display: block;
+            font-size: 17px
+        }
+
+        .mu {
+            color: var(--m);
+            font-size: 13px
+        }
+
+        .in {
+            color: var(--in)
+        }
+
+        .ex {
+            color: var(--ex)
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--b)
+        }
+
+        .item:last-child {
+            border: 0
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            font: inherit;
+            border-radius: 9px;
+            border: 1px solid var(--b);
+            background: var(--c);
+            color: var(--t);
+            padding: 9px 11px;
+            min-width: 0
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--m)
+        }
+
+        label>* {
+            display: block;
+            width: 100%;
+            margin-top: 3px;
+            color: var(--t);
+            font-size: 15px
+        }
+
+        button {
+            cursor: pointer;
+            transition: transform .1s, opacity .2s
+        }
+
+        button:active {
+            transform: scale(.97)
+        }
+
+        .pri {
+            background: var(--p);
+            border-color: var(--p);
+            color: var(--c);
+            font-weight: 600
+        }
+
+        .sm {
+            padding: 4px 10px;
+            font-size: 13px
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--p);
+            outline-offset: 2px
+        }
+
+        .form {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            align-items: end
+        }
+
+        .bar {
+            height: 8px;
+            background: var(--b);
+            border-radius: 9px;
+            overflow: hidden;
+            margin: 6px 0
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            background: var(--p);
+            transition: width .4s
+        }
+
+        svg.ch {
+            width: 100%;
+            max-height: 220px;
+            font-size: 10px;
+            fill: var(--m)
+        }
+
+        dialog {
+            border: 1px solid var(--b);
+            border-radius: 14px;
+            background: var(--c);
+            color: var(--t);
+            width: min(92vw, 380px)
+        }
+
+        dialog::backdrop {
+            background: #0008
+        }
+
+        #toast {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 76px;
+            background: var(--t);
+            color: var(--bg);
+            padding: 9px 16px;
+            border-radius: 9px;
+            z-index: 3
+        }
+
+        #toast:empty {
+            display: none
+        }
+
+        @media(min-width:800px) {
+            nav {
+                top: 0;
+                right: auto;
+                width: 96px;
+                display: flex;
+                flex-direction: column;
+                border: 0;
+                border-right: 1px solid var(--b);
+                padding-top: 12px
+            }
+
+            nav button {
+                padding: 11px 0;
+                font-size: 11px
+            }
+
+            body {
+                padding-left: 96px
+            }
+
+            main {
+                padding: 24px 24px 40px
+            }
+
+            #toast {
+                bottom: 20px
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav id="nav" aria-label="Main"></nav>
+    <main id="app"></main>
+    <div id="toast" role="status"></div>
+    <dialog id="dlg">
+        <form method="dialog">
+            <p id="dmsg"></p><input id="din" maxlength="40" style="width:100%">
+            <div class="row" style="margin-top:14px;justify-content:flex-end"><button type="button"
+                    onclick="this.closest('dialog').close()">Cancel</button><button class="pri"
+                    value="ok">Confirm</button></div>
+        </form>
+    </dialog>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <noscript>KoshTrack needs JavaScript.</noscript>
+    <script>
+        'use strict';
+        const KEY = 'koshtrack.v1', $ = s => document.querySelector(s);
+        const EXP = ['Food', 'Transport', 'Education', 'Shopping', 'Mobile Recharge', 'Bills', 'Entertainment', 'Health', 'Subscriptions', 'Travel', 'Other'];
+        const INC = ['Pocket Money', 'Salary', 'Freelance', 'Scholarship', 'Gift', 'Refund', 'Other'];
+        const COL = ['#0F766E', '#2563EB', '#D97706', '#DC2626', '#7C3AED', '#16A34A', '#DB2777', '#0891B2', '#65A30D', '#EA580C', '#64748B'];
+        const PAGES = [['dash', 'Home', 'M3 11l9-8 9 8v10H3z'], ['tx', 'History', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'], ['add', 'Add', 'M12 5v14M5 12h14'], ['acc', 'Accounts', 'M3 7h18v13H3zM3 7l13-4v4M16 14h.01'], ['bud', 'Budgets', 'M12 3a9 9 0 109 9h-9z'], ['ana', 'Charts', 'M4 20V10M10 20V4M16 20v-7M22 20H2'], ['goal', 'Goals', 'M5 21V4h13l-3 4 3 4H5'], ['set', 'Settings', 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4']];
+        const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        const pad = n => String(n).padStart(2, '0');
+        const today = () => { const d = new Date; return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) };
+        const fmt = p => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(p / 100);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+        const mName = m => new Date(+m.slice(0, 4), +m.slice(5) - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+        const shift = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1) };
+        const paise = v => { v = String(v).replace(/[,\s₹]/g, ''); return /^\d{1,10}(\.\d{1,2})?$/.test(v) ? Math.round(v * 100) : NaN };
+        const opt = (list, sel) => list.map(x => { const [v, l] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(l)}</option>` }).join('');
+        const btn = (act, label, id = '', cls = 'sm') => `<button type="button" class="${cls}" data-act="${act}" data-id="${esc(id)}">${label}</button>`;
+        const field = (label, name, attr = '', val = '') => `<label>${label}<input name="${name}" value="${esc(val)}" ${attr}></label>`;
+        const money = 'inputmode="decimal" required placeholder="0.00"';
+        let S = null, page = 'dash', month = today().slice(0, 7), editId = null, busy = false, F = {}, broken = false, timer;
+
+        function toast(m) { $('#toast').textContent = m; clearTimeout(timer); timer = setTimeout(() => $('#toast').textContent = '', 3500) }
+        function ask(msg, input) { return new Promise(res => { const d = $('#dlg'), i = $('#din'); $('#dmsg').textContent = msg; i.hidden = input === undefined; i.value = input || ''; d.returnValue = ''; d.onclose = () => res(d.returnValue === 'ok' ? (i.hidden ? true : i.value.trim()) : false); d.showModal() }) }
+        function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); return true } catch (e) { toast('Not saved: browser storage is unavailable or full. Export a backup now.'); return false } }
+
+        const valid = d => {
+            const str = (s, n = 200) => typeof s === 'string' && s.length <= n, name = s => str(s, 40) && s.trim(), id = s => str(s, 40) && /^[\w-]+$/.test(s);
+            const date = s => { if (!/^\d{4}-\d\d-\d\d$/.test(s)) return false; const x = new Date(s + 'T00:00:00Z'); return !isNaN(x) && x.toISOString().slice(0, 10) === s };
+            const int = (n, min = 0) => Number.isSafeInteger(n) && n >= min && n <= 1e12, uniq = a => new Set(a.map(x => x.id)).size === a.length;
+            try {
+                if (d.v !== 1 || !date(d.start) || d.start > today() || !['light', 'dark', 'system'].includes(d.theme)) return false;
+                if (![d.cats.expense, d.cats.income].every(a => Array.isArray(a) && a.length && a.every(name))) return false;
+                if (!d.acc.length || !uniq(d.acc) || !uniq(d.tx) || !uniq(d.goals)) return false;
+                if (!d.acc.every(a => id(a.id) && name(a.name) && int(a.open) && date(a.since) && a.since >= d.start && typeof a.arch === 'boolean')) return false;
+                const A = Object.fromEntries(d.acc.map(a => [a.id, a]));
+                const ok = (k, t) => Object.hasOwn(A, k) && t.date >= A[k].since;
+                if (!d.tx.every(t => id(t.id) && date(t.date) && t.date <= today() && str(t.desc, 80) && str(t.notes, 300) && int(t.amt, 1) && ok(t.acc, t) && (t.type === 'transfer' ? t.to !== t.acc && ok(t.to, t) : ['income', 'expense'].includes(t.type) && name(t.cat)))) return false;
+                if (!Object.entries(d.budgets).every(([m, b]) => /^\d{4}-\d\d$/.test(m) && Object.entries(b).every(([c, v]) => name(c) && int(v, 1)))) return false;
+                return d.goals.every(g => id(g.id) && name(g.name) && int(g.target, 1) && int(g.saved) && date(g.date));
+            } catch (e) { return false }
+        };
+
+        // Balances are always derived from transactions, so rollover and past edits need no extra step.
+        const effect = (t, id) => t.type === 'transfer' ? (t.to === id ? t.amt : 0) - (t.acc === id ? t.amt : 0) : t.acc === id ? (t.type === 'income' ? t.amt : -t.amt) : 0;
+        const bal = (id, end = today(), skip) => { const a = S.acc.find(a => a.id === id); return a.since > end ? 0 : S.tx.reduce((s, t) => t.date <= end && t.id !== skip ? s + effect(t, id) : s, a.open) };
+        const total = end => S.acc.reduce((s, a) => s + bal(a.id, end), 0);
+        const inMonth = m => S.tx.filter(t => t.date.startsWith(m));
+        const sum = (list, type) => list.reduce((s, t) => t.type === type ? s + t.amt : s, 0);
+        const stats = (m, id) => { const as = S.acc.filter(a => !id || a.id === id), open = as.reduce((s, a) => s + bal(a.id, m + '-00') + (a.since.startsWith(m) ? a.open : 0), 0), l = inMonth(m); return { open, inc: sum(l, 'income'), exp: sum(l, 'expense'), close: as.reduce((s, a) => s + bal(a.id, m + '-31'), 0) } };
+        const spent = (m, c) => inMonth(m).reduce((s, t) => t.type === 'expense' && t.cat === c ? s + t.amt : s, 0);
+        const aName = id => S.acc.find(a => a.id === id)?.name || '';
+        const months = () => { const r = []; for (let m = today().slice(0, 7); m >= S.start.slice(0, 7); m = shift(m, -1))r.push(m); return r };
+        const monthSel = () => `<select id="month" aria-label="Month">${opt(months().map(m => [m, mName(m)]), month)}</select>`;
+        const head = (t, x = monthSel()) => `<div class="row"><h1>${t}</h1>${x}</div>`;
+        const empty = m => `<p class="mu">${m}</p>`;
+
+        const txRow = (t, acts = true) => {
+            const cls = t.type === 'income' ? 'in' : t.type === 'expense' ? 'ex' : '', sign = { income: '+', expense: '−', transfer: '⇄ ' }[t.type];
+            return `<div class="item row"><div><b>${esc(t.desc)}</b><div class="mu">${esc(t.date)}, ${esc(t.type === 'transfer' ? aName(t.acc) + ' to ' + aName(t.to) : t.cat + ', ' + aName(t.acc))}${t.notes ? '<br>' + esc(t.notes) : ''}</div></div><div class="row"><b class="${cls}">${sign}${fmt(t.amt)}</b>${acts ? btn('edit', 'Edit', t.id) + btn('delTx', 'Delete', t.id) : ''}</div></div>`
+        };
+        const sorted = l => [...l].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+        const budgetStats = () => { const b = S.budgets[month] || {}; const alloc = Object.values(b).reduce((s, v) => s + v, 0), used = Object.keys(b).reduce((s, c) => s + spent(month, c), 0); return { b, alloc, used } };
+
+        function donut(data) {
+            const tot = data.reduce((s, d) => s + d[1], 0); if (!tot) return empty('Nothing to show yet.'); let off = 25;
+            return `<svg class="ch" viewBox="0 0 42 42" style="max-height:180px" role="img">${data.map((d, i) => { const p = d[1] / tot * 100, c = `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${COL[i % COL.length]}" stroke-width="6" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${off}"><title>${esc(d[0])}: ${fmt(d[1])}</title></circle>`; off -= p; return c }).join('')}</svg>${data.map((d, i) => `<div class="row mu"><span><span style="color:${COL[i % COL.length]}">●</span> ${esc(d[0])}</span><span>${fmt(d[1])} (${Math.round(d[1] / tot * 100)}%)</span></div>`).join('')}`
+        }
+        function bars(labels, series, colors) {
+            const max = Math.max(1, ...series.flat()), w = 320 / labels.length, bw = w * .8 / series.length;
+            return `<svg class="ch" viewBox="0 0 320 150" role="img"><text x="0" y="9">Peak ${fmt(max)}</text>${labels.map((l, i) => series.map((s, j) => { const h = s[i] / max * 115; return `<rect x="${i * w + w * .1 + j * bw}" y="${132 - h}" width="${bw * .9}" height="${h}" rx="1" fill="${colors[j]}"><title>${l}: ${fmt(s[i])}</title></rect>` }).join('') + (labels.length < 8 || i % 5 === 0 ? `<text x="${i * w + w / 2}" y="145" text-anchor="middle">${l}</text>` : '')).join('')}</svg>`
+        }
+        function line(labels, vals) {
+            const max = Math.max(1, ...vals), min = Math.min(0, ...vals), x = i => vals.length < 2 ? 160 : 20 + i * 280 / (vals.length - 1), y = v => 130 - (v - min) / (max - min) * 110;
+            return `<svg class="ch" viewBox="0 0 320 150" role="img"><text x="0" y="9">Peak ${fmt(max)}</text><polyline fill="none" stroke="var(--p)" stroke-width="2.5" points="${vals.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>${vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--p)"><title>${labels[i]}: ${fmt(v)}</title></circle><text x="${x(i)}" y="145" text-anchor="middle">${labels[i]}</text>`).join('')}</svg>`
+        }
+
+        const V = {
+            dash() {
+                const s = stats(month), { alloc, used } = budgetStats(), net = s.inc - s.exp;
+                return head('Dashboard') + `<div class="card"><div class="mu">Total available balance</div><div class="big">${fmt(total())}</div><div class="sum">${[['Opening balance', s.open], ['Income', s.inc, 'in'], ['Expenses', s.exp, 'ex'], ['Closing balance', s.close], ['Net savings', net, net < 0 ? 'ex' : 'in'], ['Remaining budget', alloc ? alloc - used : null, alloc < used ? 'ex' : '']].map(([l, v, c]) => `<div><span class="mu">${l}</span><b class="${c || ''}">${v === null ? 'Not set' : fmt(v)}</b></div>`).join('')}</div></div>
+ ${btn('new', '+ Quick add transaction', '', 'pri')}<div class="grid" style="margin-top:12px"><div class="card"><h2>Accounts</h2>${S.acc.filter(a => !a.arch).map(a => `<div class="item row"><span>${esc(a.name)}</span><b>${fmt(bal(a.id))}</b></div>`).join('')}</div><div class="card"><h2>Recent transactions</h2>${sorted(inMonth(month)).slice(0, 5).map(t => txRow(t, false)).join('') || empty('No transactions this month.')}</div></div>`
+            },
+            tx() {
+                const cats = [...new Set([...S.cats.expense, ...S.cats.income, ...S.tx.map(t => t.cat).filter(Boolean)])], sel = (k, l, o) => `<label>${l}<select data-f="${k}">${opt([['', 'All'], ...o], F[k] || '')}</select></label>`;
+                return head('Transactions', '') + `<div class="card form">${`<label>Search<input data-f="q" value="${esc(F.q || '')}" placeholder="Description or notes"></label><label>Date<input type="date" data-f="date" value="${esc(F.date || '')}"></label>`}${sel('month', 'Month', months().map(m => [m, mName(m)]))}${sel('acc', 'Account', S.acc.map(a => [a.id, a.name]))}${sel('cat', 'Category', cats)}${sel('type', 'Type', [['income', 'Income'], ['expense', 'Expense'], ['transfer', 'Transfer']])}${btn('clear', 'Clear filters')}</div><div class="card" id="list">${list()}</div>`
+            },
+            add() {
+                const t = S.tx.find(t => t.id === editId) || { date: today(), type: 'expense', acc: S.acc.find(a => !a.arch).id };
+                const accs = S.acc.filter(a => !a.arch || a.id === t.acc || a.id === t.to).map(a => [a.id, a.name]);
+                return head(editId ? 'Edit transaction' : 'Add transaction', '') + `<form id="txf" class="card form" novalidate>${field('Date', 'date', `type="date" required min="${S.start}" max="${today()}"`, t.date)}${field('Description', 'desc', 'maxlength="80" required', t.desc)}<label>Type<select name="type" id="type">${opt([['income', 'Income'], ['expense', 'Expense'], ['transfer', 'Transfer']], t.type)}</select></label><label id="catw">Category<select name="cat" id="cat"></select></label><label><span id="accl">Account</span><select name="acc">${opt(accs, t.acc)}</select></label><label id="tow">Destination account<select name="to">${opt(accs, t.to || accs.find(a => a[0] !== t.acc)?.[0])}</select></label>${field('Amount in ₹', 'amt', money, t.amt ? t.amt / 100 : '')}${field('Notes (optional)', 'notes', 'maxlength="300"', t.notes)}<button class="pri">${editId ? 'Save changes' : 'Add transaction'}</button>${editId ? btn('cancel', 'Cancel') : ''}</form>`
+            },
+            acc() { return head('Accounts') + `<div class="grid">${S.acc.map(a => { const s = stats(month, a.id); return `<div class="card"><h2>${esc(a.name)}${a.arch ? ' <span class="mu">(archived)</span>' : ''}</h2><div class="big">${fmt(bal(a.id))}</div><p class="mu">${mName(month)}: opening ${fmt(s.open)}, closing ${fmt(s.close)}</p><div class="row" style="justify-content:start">${btn('hist', 'History', a.id)}${btn('ren', 'Rename', a.id)}${btn('arch', a.arch ? 'Restore' : 'Archive', a.id)}</div></div>` }).join('')}</div>${btn('transfer', 'Transfer money', '', 'pri')}<form id="accf" class="card form" style="margin-top:12px">${field('New account name', 'name', 'required maxlength="40"')}${field('Opening balance today (₹)', 'open', money)}<button class="pri">Add account</button></form>` },
+            bud() {
+                const { b, alloc, used } = budgetStats();
+                return head('Budgets') + `<div class="card"><div class="row"><span>Allocated <b>${fmt(alloc)}</b></span><span>Spent <b>${fmt(used)}</b></span><span>Remaining <b class="${used > alloc ? 'ex' : ''}">${fmt(alloc - used)}</b></span></div></div><form id="budf" class="card form"><label>Category<select name="cat">${opt(S.cats.expense)}</select></label>${field('Monthly budget (₹)', 'amt', money)}<button class="pri">Set budget</button>${btn('copy', 'Copy previous month')}</form><div class="grid">${Object.entries(b).map(([c, v]) => { const u = spent(month, c), p = u / v * 100, col = p > 100 ? 'var(--ex)' : p >= 75 ? '#D97706' : 'var(--p)'; return `<div class="card"><div class="row"><h2>${esc(c)}</h2>${btn('delBud', 'Remove', c)}</div><div class="bar"><i style="width:${Math.min(p, 100)}%;background:${col}"></i></div><div class="mu">Allocated ${fmt(v)}, spent ${fmt(u)}, remaining ${fmt(v - u)}, ${p.toFixed(0)}% used</div>${p > 100 ? `<b class="ex">⚠ Budget exceeded by ${fmt(u - v)}</b>` : p >= 75 ? '<b style="color:#D97706">⚠ 75% or more used</b>' : ''}</div>` }).join('')}</div>`
+            },
+            ana() {
+                const ms = months().slice(0, months().length).filter(m => m <= month).slice(0, 6).reverse(), lab = ms.map(m => mName(m).split(' ')[0]), st = ms.map(m => stats(m)), l = inMonth(month);
+                const days = new Date(+month.slice(0, 4), +month.slice(5), 0).getDate(), dl = [...Array(days)].map((_, i) => i + 1);
+                const by = {}; l.filter(t => t.type === 'expense').forEach(t => by[t.cat] = (by[t.cat] || 0) + t.amt);
+                const card = (t, h) => `<div class="card"><h2>${t}</h2>${h}</div>`;
+                return head('Analytics') + `<div class="grid">${card('Expenses by category', donut(Object.entries(by).sort((a, b) => b[1] - a[1])))}${card('Income (green) vs expenses (red)', bars(lab, [st.map(s => s.inc), st.map(s => s.exp)], ['var(--in)', 'var(--ex)']))}${card('Closing balance trend', line(lab, st.map(s => s.close)))}${card('Balance by account, end of ' + mName(month), donut(S.acc.map(a => [a.name, Math.max(0, bal(a.id, month + '-31'))]).filter(d => d[1])))}${card('Daily spending', bars(dl, [dl.map(d => sum(l.filter(t => t.date === month + '-' + pad(d)), 'expense'))], ['var(--ex)']))}</div>`
+            },
+            goal() {
+                const saved = S.goals.reduce((s, g) => s + g.saved, 0);
+                return head('Savings goals', '') + `<p class="mu">Saved amounts only mark money you already hold. They are never added to your balance. Marked: ${fmt(saved)} of ${fmt(total())}.</p>${saved > total() ? '<p class="ex">⚠ Your goals mark more money than you hold.</p>' : ''}<form id="goalf" class="card form">${field('Goal name', 'name', 'required maxlength="40"')}${field('Target amount (₹)', 'target', money)}${field('Saved amount (₹)', 'saved', money)}${field('Target date', 'date', 'type="date" required')}<button class="pri">Create goal</button></form><div class="grid">${S.goals.map(g => { const p = g.saved / g.target * 100; return `<div class="card"><h2>${esc(g.name)}</h2><div class="bar"><i style="width:${Math.min(p, 100)}%"></i></div><p class="mu">${fmt(g.saved)} of ${fmt(g.target)} (${p.toFixed(0)}%)<br>Remaining ${fmt(Math.max(0, g.target - g.saved))}, by ${g.date}</p>${btn('upd', 'Update saved', g.id)} ${btn('delGoal', 'Delete', g.id)}</div>` }).join('')}</div>`
+            },
+            set() { return head('Settings', '') + `<div class="card"><h2>Appearance</h2><select id="theme" aria-label="Theme">${opt([['system', 'System theme'], ['light', 'Light mode'], ['dark', 'Dark mode']], S.theme)}</select></div><div class="card"><h2>Accounts</h2>${btn('goAcc', 'Manage accounts')}</div><div class="card"><h2>Categories</h2><form id="catf" class="form"><label>Type<select name="type">${opt([['expense', 'Expense'], ['income', 'Income']])}</select></label>${field('New category', 'name', 'required maxlength="40"')}<button class="pri">Add category</button></form>${['expense', 'income'].map(k => `<p class="mu">${k === 'expense' ? 'Expense' : 'Income'} categories</p><div class="row" style="justify-content:start">${S.cats[k].map(c => (k === 'expense' ? EXP : INC).includes(c) ? `<span class="sm">${esc(c)}</span>` : btn('delCat', esc(c) + ' ✕', k + '|' + c)).join('')}</div>`).join('')}</div><div class="card"><h2>Backup and data</h2><div class="row" style="justify-content:start">${btn('json', 'Export backup (JSON)')}${btn('import', 'Import backup')}${btn('csv', 'Export transactions (CSV)')}${btn('reset', 'Reset all data', '', 'sm ex')}</div><p class="mu">Data is saved only in this browser. Clearing browser data, private browsing, or moving or renaming this file may remove or hide your records. Export backups regularly.</p></div>` }
+        };
+
+        function list() { const q = (F.q || '').toLowerCase(); const r = sorted(S.tx.filter(t => (!q || (t.desc + ' ' + t.notes).toLowerCase().includes(q)) && (!F.date || t.date === F.date) && (!F.month || t.date.startsWith(F.month)) && (!F.acc || t.acc === F.acc || t.to === F.acc) && (!F.cat || t.cat === F.cat) && (!F.type || t.type === F.type))); return r.map(t => txRow(t)).join('') || empty('No transactions match.') }
+        function cats() { const ty = $('#type').value, tr = ty === 'transfer', t = S.tx.find(t => t.id === editId); $('#catw').hidden = tr; $('#tow').hidden = !tr; $('#accl').textContent = tr ? 'From account' : 'Account'; if (!tr) { const l = [...S.cats[ty]]; if (t?.type === ty && !l.includes(t.cat)) l.push(t.cat); $('#cat').innerHTML = opt(l, t?.cat) } }
+        function theme() { const t = S?.theme || 'system'; document.documentElement.dataset.theme = t === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t }
+        function render() {
+            theme(); $('#nav').hidden = !S;
+            if (!S) { $('#app').innerHTML = `<h1>Welcome to KoshTrack</h1><p class="mu">Enter your starting balances. You only do this once. Data stays in this browser, and clearing browser data may remove it.</p>${broken ? '<p class="ex">Saved data could not be read. It stays untouched until you finish setup or import a backup.</p>' : ''}<form id="setup" class="card form">${field('Tracking start date', 'start', `type="date" required max="${today()}"`, today())}${['Bank Account 1', 'Bank Account 2', 'Cash in Hand'].map((n, i) => field(`Account ${i + 1} name`, 'n' + i, 'required maxlength="40"', n) + field('Opening balance (₹)', 'o' + i, money)).join('')}<button class="pri">Start tracking</button></form>${btn('import', 'Restore from a backup')}`; return }
+            if (month < S.start.slice(0, 7)) month = S.start.slice(0, 7);
+            $('#nav').innerHTML = PAGES.map(([k, l, d]) => `<button data-act="nav" data-id="${k}" class="${page === k ? 'on' : ''}"><svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>${l}</button>`).join('');
+            $('#app').innerHTML = V[page](); if (page === 'add') cats()
+        }
+        const go = p => { page = p; editId = null; render(); scrollTo(0, 0) };
+        const done = m => { if (save()) toast(m); render() };
+
+        const submit = {
+            setup(f) {
+                const acc = [0, 1, 2].map(i => ({ id: 'a' + i, name: f['n' + i].trim(), open: paise(f['o' + i]), since: f.start, arch: false }));
+                if (!f.start || f.start > today() || acc.some(a => !a.name || isNaN(a.open))) return toast('Enter a past or current date, all names, and balances of 0 or more.');
+                S = { v: 1, start: f.start, theme: 'system', acc, tx: [], budgets: {}, goals: [], cats: { expense: [...EXP], income: [...INC] } }; month = today().slice(0, 7); done('Setup saved')
+            },
+            async txf(f) {
+                const t = { id: editId || uid(), date: f.date, desc: f.desc.trim(), type: f.type, acc: f.acc, amt: paise(f.amt), notes: f.notes.trim() };
+                if (t.type === 'transfer') t.to = f.to; else t.cat = f.cat;
+                const used = [t.acc, t.to].filter(Boolean).map(id => S.acc.find(a => a.id === id));
+                if (!t.desc || !t.date) return toast('Enter a date and description.');
+                if (!(t.amt > 0)) return toast('Enter an amount above zero, with up to 2 decimals.');
+                if (t.to === t.acc) return toast('Choose two different accounts.');
+                if (t.date > today() || used.some(a => t.date < a.since)) return toast('Date must be between the account’s start date and today.');
+                if (t.type !== 'income' && t.amt > Math.min(bal(t.acc, t.date, editId), bal(t.acc, today(), editId)) && !await ask(`This is more than the balance in ${aName(t.acc)}. Save anyway?`)) return;
+                if (!editId && S.tx.some(x => ['date', 'desc', 'type', 'acc', 'to', 'cat', 'amt'].every(k => x[k] === t[k])) && !await ask('An identical transaction already exists. Add it again?')) return;
+                const i = S.tx.findIndex(x => x.id === t.id); i < 0 ? S.tx.push(t) : S.tx[i] = t; month = t.date.slice(0, 7); editId = null; page = 'tx'; F = {}; done(i < 0 ? 'Transaction added' : 'Changes saved')
+            },
+            accf(f) { const open = paise(f.open), name = f.name.trim(); if (!name || isNaN(open)) return toast('Enter a name and a balance of 0 or more.'); S.acc.push({ id: uid(), name, open, since: today(), arch: false }); done('Account added') },
+            budf(f) { const v = paise(f.amt); if (!(v > 0)) return toast('Budget must be above zero.'); (S.budgets[month] ??= {})[f.cat] = v; done('Budget set') },
+            goalf(f) { const target = paise(f.target), saved = paise(f.saved); if (!f.name.trim() || !(target > 0) || isNaN(saved) || !f.date) return toast('Check the goal fields. Target must be above zero.'); S.goals.push({ id: uid(), name: f.name.trim(), target, saved, date: f.date }); done('Goal created') },
+            catf(f) { const n = f.name.trim(); if (!n || n.includes('|') || S.cats[f.type].some(c => c.toLowerCase() === n.toLowerCase())) return toast('Enter a new category name without the | symbol.'); S.cats[f.type].push(n); done('Category added') }
+        };
+        function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
+        const act = {
+            nav: go, new: () => go('add'), cancel: () => go('tx'), goAcc: () => go('acc'), clear() { F = {}; render() },
+            edit(id) { editId = id; page = 'add'; render(); scrollTo(0, 0) },
+            transfer() { go('add'); $('#type').value = 'transfer'; cats() },
+            hist(id) { F = { acc: id }; go('tx') },
+            async delTx(id) { if (await ask('Delete this transaction? Balances will be recalculated.')) { S.tx = S.tx.filter(t => t.id !== id); done('Deleted') } },
+            async ren(id) { const a = S.acc.find(a => a.id === id), n = await ask('New account name', a.name); if (n) { a.name = n.slice(0, 40); done('Renamed') } },
+            arch(id) { const a = S.acc.find(a => a.id === id); if (!a.arch) { if (bal(id)) return toast('Transfer the balance out first. Only empty accounts can be archived.'); if (S.acc.filter(a => !a.arch).length < 2) return toast('Keep at least one active account.') } a.arch = !a.arch; done(a.arch ? 'Archived' : 'Restored') },
+            copy: async () => { const p = S.budgets[shift(month, -1)]; if (!p || !Object.keys(p).length) return toast('The previous month has no budget.'); if (S.budgets[month] && !await ask('Replace matching budgets with last month’s amounts?')) return; S.budgets[month] = { ...S.budgets[month], ...p }; done('Budget copied') },
+            delBud(c) { delete S.budgets[month][c]; done('Budget removed') },
+            async upd(id) { const g = S.goals.find(g => g.id === id), v = await ask('Total amount saved (₹)', String(g.saved / 100)); if (v === false) return; const p = paise(v); if (isNaN(p)) return toast('Enter 0 or more.'); g.saved = p; done('Goal updated') },
+            async delGoal(id) { if (await ask('Delete this goal?')) { S.goals = S.goals.filter(g => g.id !== id); done('Goal deleted') } },
+            delCat(v) { const [k, c] = v.split('|'); if (S.tx.some(t => t.type === k && t.cat === c) || (k === 'expense' && Object.values(S.budgets).some(b => c in b))) return toast('This category is in use.'); S.cats[k] = S.cats[k].filter(x => x !== c); done('Category removed') },
+            json() { download(`koshtrack-${today()}.json`, JSON.stringify(S, null, 2), 'application/json') },
+            csv() { const q = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' }; const rows = [['Date', 'Description', 'Type', 'Category', 'From', 'To', 'Amount (INR)', 'Notes'], ...sorted(S.tx).map(t => [t.date, t.desc, t.type, t.cat, aName(t.acc), aName(t.to), (t.amt / 100).toFixed(2), t.notes])]; download(`koshtrack-${today()}.csv`, '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8') },
+            import() { $('#file').click() },
+            async reset() { if (await ask('Erase all KoshTrack data? This cannot be undone.') && await ask('Type RESET to confirm', '') === 'RESET') { try { localStorage.removeItem(KEY) } catch (e) { } S = null; page = 'dash'; F = {}; broken = false; render() } }
+        };
+        document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](b.dataset.id) });
+        document.addEventListener('submit', async e => { const f = e.target; if (!submit[f.id]) return; e.preventDefault(); if (busy) return; busy = true; try { await submit[f.id](Object.fromEntries(new FormData(f))) } finally { busy = false } });
+        document.addEventListener('input', e => { const k = e.target.dataset.f; if (k) { F[k] = e.target.value; $('#list').innerHTML = list() } });
+        document.addEventListener('change', async e => {
+            const el = e.target;
+            if (el.id === 'month') { month = el.value; render() }
+            if (el.id === 'type') cats();
+            if (el.id === 'theme') { S.theme = el.value; done('Theme saved') }
+            if (el.id === 'file' && el.files[0]) { const file = el.files[0]; el.value = ''; try { if (file.size > 5e6) throw 0; const d = JSON.parse(await file.text()); if (!valid(d)) throw 0; if (await ask('Replace current data with this backup?')) { S = d; F = {}; page = 'dash'; month = today().slice(0, 7); done('Backup restored') } } catch (x) { toast('That file is not a valid KoshTrack backup.') } }
+        });
+        function load() { try { const raw = localStorage.getItem(KEY); if (!raw) return S = null; try { const d = JSON.parse(raw); if (!valid(d)) throw 0; S = d } catch (x) { broken = true; S = null; localStorage.setItem(KEY + '.unreadable', raw) } } catch (x) { toast('Browser storage is unavailable. Data will not persist.') } }
+        addEventListener('storage', e => { if (e.key === KEY) { load(); editId = null; render() } });
+        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+        load(); render();
+    </script>
+</body>
+
+</html>
